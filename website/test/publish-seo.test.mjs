@@ -8,7 +8,7 @@ import { parse, parseFragment } from 'parse5';
 import { CASES } from '../src/data/gallery-presentation.mjs';
 import { PUBLISHED_CASES } from '../src/data/published-cases.mjs';
 import { canonicalPath, canonicalUrl, sitePages } from '../src/data/site-urls.mjs';
-import { publishSeo, selectedArtifacts, caseMetadata, SEO_BLOCK_START, SEO_BLOCK_END, stripPublishedArtifactMetadata } from '../scripts/publish-seo.mjs';
+import { contributorPaths, publishSeo, selectedArtifacts, caseMetadata, SEO_BLOCK_START, SEO_BLOCK_END, stripPublishedArtifactMetadata } from '../scripts/publish-seo.mjs';
 
 const docs = fileURLToPath(new URL('../../docs/', import.meta.url));
 function fixture() {
@@ -21,6 +21,10 @@ function fixture() {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     fs.writeFileSync(path.join(root, file), `<html><head><link rel="canonical" href="${canonicalUrl(page, lang)}"></head></html>`);
   }
+  for (const route of contributorPaths()) {
+    fs.mkdirSync(path.dirname(path.join(root, `${route}.html`)), { recursive: true });
+    fs.writeFileSync(path.join(root, `${route}.html`), `<html><head><link rel="canonical" href="https://archify.si${route}"></head></html>`);
+  }
   return root;
 }
 
@@ -28,8 +32,10 @@ for (const name of ['cloudflare', 'github']) test(`${name}: published discovery 
   const root = fixture();
   try {
     const urls = publishSeo(root, { name });
-    assert.equal(urls.length, sitePages.length * 2 + CASES.length + PUBLISHED_CASES.length);
-    assert.equal(urls.length, 42, '16 localized pages, 16 gallery artifacts and 10 standalone cases');
+    const contributors = contributorPaths();
+    assert.equal(urls.length, sitePages.length * 2 + CASES.length + PUBLISHED_CASES.length + contributors.length);
+    assert.equal(urls.length - contributors.length, 90, '50 localized pages, 16 gallery artifacts and 24 standalone cases');
+    for (const route of contributors) assert.ok(urls.includes(`https://archify.si${route}`), route);
     assert.equal(new Set(urls).size, urls.length);
     for (const page of sitePages) for (const lang of ['en', 'zh']) assert.ok(urls.includes(canonicalUrl(page, lang)));
     const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
@@ -41,6 +47,12 @@ for (const name of ['cloudflare', 'github']) test(`${name}: published discovery 
       assert.equal(stripPublishedArtifactMetadata(published), original, `${entry.id}: all renderer bytes preserved`);
       const url = `https://archify.si/${entry.artifact.replace(/\.html$/, '')}`;
       assert.ok(published.includes(`rel="canonical" href="${url}"`));
+      const robotsTags = nodes(parse(published)).filter(node => node.tagName === 'meta' && attr(node, 'name') === 'robots');
+      if (name === 'github') {
+        assert.deepEqual(robotsTags.map(node => attr(node, 'content')), ['noindex, follow'], `${entry.id}: github mirror must emit noindex, follow`);
+      } else {
+        assert.equal(robotsTags.length, 0, `${entry.id}: cloudflare canonical artifact must stay indexable`);
+      }
       const structured = JSON.parse(published.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
       assert.equal(structured.description, presentation.descriptionEn);
       assert.equal(structured.isBasedOn, `https://archify.si/${entry.input}`);
@@ -50,13 +62,15 @@ for (const name of ['cloudflare', 'github']) test(`${name}: published discovery 
       const original = fs.readFileSync(path.join(docs, entry.artifact));
       const published = fs.readFileSync(path.join(root, entry.artifact), 'utf8');
       assert.deepEqual(Buffer.from(stripPublishedArtifactMetadata(published)), original, `${entry.artifact}: exact original bytes outside the metadata block`);
-      assert.deepEqual(fs.readFileSync(path.join(root, entry.input)), fs.readFileSync(path.join(docs, entry.input)), `${entry.input}: unchanged source bytes`);
-      if (entry.input.endsWith('.json')) {
+      if (entry.input !== null) {
+        assert.deepEqual(fs.readFileSync(path.join(root, entry.input)), fs.readFileSync(path.join(docs, entry.input)), `${entry.input}: unchanged source bytes`);
+      }
+      if (entry.input?.endsWith('.json')) {
         const source = JSON.parse(fs.readFileSync(path.join(docs, entry.input), 'utf8'));
         assert.equal(entry.title, source.meta.title);
-        assert.equal(entry.language, source.meta.locale || 'en');
+        assert.equal(entry.lang, source.meta.locale || 'en');
       }
-      assertCaseMetadata(published, entry);
+      assertCaseMetadata(published, entry, name);
       assert.ok(urls.includes(`https://archify.si/${entry.artifact.replace(/\.html$/, '')}`));
     }
     const casesOnce = PUBLISHED_CASES.map(entry => fs.readFileSync(path.join(root, entry.artifact)));
@@ -83,7 +97,7 @@ const nodes = node => [node, ...(node.childNodes || []).flatMap(nodes)];
 const attr = (node, name) => node?.attrs?.find(item => item.name === name)?.value;
 const text = node => (node.childNodes || []).map(child => child.value || '').join('');
 
-function assertCaseMetadata(html, entry) {
+function assertCaseMetadata(html, entry, target = 'cloudflare') {
   const all = nodes(parse(html));
   const head = nodes(all.find(node => node.tagName === 'head'));
   const url = `https://archify.si/${entry.artifact.replace(/\.html$/, '')}`;
@@ -91,7 +105,13 @@ function assertCaseMetadata(html, entry) {
   assert.equal(canonical.length, 1);
   assert.ok(head.includes(canonical[0]));
   assert.equal(attr(canonical[0], 'href'), url);
-  assert.equal(attr(all.find(node => node.tagName === 'html'), 'lang'), entry.language);
+  const robots = head.filter(node => node.tagName === 'meta' && attr(node, 'name') === 'robots');
+  if (target === 'github') {
+    assert.deepEqual(robots.map(node => attr(node, 'content')), ['noindex, follow'], `${entry.artifact}: github mirror must emit noindex, follow`);
+  } else {
+    assert.equal(robots.length, 0, `${entry.artifact}: cloudflare canonical case must stay indexable`);
+  }
+  assert.equal(attr(all.find(node => node.tagName === 'html'), 'lang'), entry.lang);
   const original = nodes(parse(fs.readFileSync(path.join(docs, entry.artifact), 'utf8')));
   assert.equal(text(head.find(node => node.tagName === 'title')), text(original.find(node => node.tagName === 'title')), 'original document title is preserved');
   assert.equal(html.split(SEO_BLOCK_START).length, 2);
@@ -99,9 +119,15 @@ function assertCaseMetadata(html, entry) {
   const start = html.indexOf(SEO_BLOCK_START), end = html.indexOf(SEO_BLOCK_END) + SEO_BLOCK_END.length;
   assert.ok(start > html.indexOf('<head>') && end < html.indexOf('</head>'));
   const block = html.slice(start, end) + '\n';
-  assert.equal(block, caseMetadata(entry));
+  assert.equal(block, caseMetadata(entry, { target }));
   const metadata = nodes(parseFragment(block)).filter(node => node.tagName);
-  assert.deepEqual(metadata.map(node => node.tagName), entry.documentDescription ? ['link', 'meta', 'meta', 'meta', 'meta', 'meta', 'meta', 'meta', 'script'] : ['link', 'meta', 'meta', 'meta', 'meta', 'meta', 'meta', 'meta', 'meta', 'script']);
+  const expectedTags = [
+    ...(target === 'github' ? ['meta'] : []),
+    'link', 'meta', 'meta', 'meta', 'meta', 'meta', 'meta', 'meta',
+    ...(entry.documentDescription ? [] : ['meta']),
+    'script',
+  ];
+  assert.deepEqual(metadata.map(node => node.tagName), expectedTags);
   assert.deepEqual(metadata.at(-1).attrs, [{ name: 'type', value: 'application/ld+json' }], 'the only inserted script is non-executable structured data');
   const meta = key => metadata.find(node => attr(node, 'name') === key || attr(node, 'property') === key);
   for (const key of ['og:description', 'twitter:description']) assert.equal(attr(meta(key), 'content'), entry.description);
@@ -118,7 +144,7 @@ function assertCaseMetadata(html, entry) {
   assert.equal(attr(meta('twitter:card'), 'content'), 'summary');
   assert.deepEqual(JSON.parse(text(metadata.at(-1))), {
     '@context': 'https://schema.org', '@type': 'CreativeWork', name: entry.title, description: entry.description,
-    url, isBasedOn: `https://archify.si/${entry.input}`, inLanguage: entry.language,
+    url, ...(entry.input === null ? {} : { isBasedOn: `https://archify.si/${entry.input}` }), inLanguage: entry.lang,
   });
   assert.doesNotMatch(block, /hreflang|og:image|twitter:image|archify-social-preview/, 'no invented translation or stale preview image');
 }
@@ -142,19 +168,19 @@ test('case metadata escapes HTML and JSON while retaining literal replacement to
     entry.title = 'Price $& with $` and $\' and $$ <offer> "quoted"';
     entry.description = 'Text </script><script>alert("not executable")</script> & <meta name="extra">';
     publishSeo(root, { name: 'github' });
-    assertCaseMetadata(fs.readFileSync(path.join(root, entry.artifact), 'utf8'), entry);
+    assertCaseMetadata(fs.readFileSync(path.join(root, entry.artifact), 'utf8'), entry, 'github');
   } finally {
     Object.assign(entry, original);
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
 
-test('publication rejects every missing selected case HTML or JSON before writing metadata', () => {
+test('publication rejects every missing selected case artifact or declared source before writing metadata', () => {
   const root = fixture();
   try {
     const gallery = path.join(root, `gallery/artifacts/${CASES[0].output}`);
     const original = fs.readFileSync(gallery);
-    for (const entry of PUBLISHED_CASES) for (const file of [entry.artifact, entry.input]) {
+    for (const entry of PUBLISHED_CASES) for (const file of [entry.artifact, entry.input].filter(file => file !== null)) {
       fs.rmSync(path.join(root, file));
       assert.throws(() => publishSeo(root, { name: 'cloudflare' }), /Missing published case/);
       assert.deepEqual(fs.readFileSync(gallery), original, 'missing inventory must not partially publish gallery metadata');

@@ -17,9 +17,9 @@
 <p align="center">コミュニティが何を作っているかを見て、自分なら次に何を作れるかを考えてみてください。</p>
 
 <p align="center">
-  <a href="https://archify.si/gallery.html"><strong>ライブデモ</strong></a> &nbsp;·&nbsp;
+  <a href="https://archify.si/gallery"><strong>ライブデモ</strong></a> &nbsp;·&nbsp;
   <a href="#start"><strong>使ってみる</strong></a> &nbsp;·&nbsp;
-  <a href="https://archify.si/guide.html"><strong>シナリオガイド</strong></a> &nbsp;·&nbsp;
+  <a href="https://archify.si/guide"><strong>シナリオガイド</strong></a> &nbsp;·&nbsp;
   <a href="#コミュニティ"><strong>コミュニティ</strong></a> &nbsp;·&nbsp;
   <a href="./README.md"><strong>English</strong></a> &nbsp;·&nbsp;
   <a href="./README_ZH.md"><strong>简体中文</strong></a> &nbsp;·&nbsp;
@@ -32,10 +32,10 @@
 
 <p align="center">
   <a href="https://github.com/tt-a1i/archify/stargazers"><img src="https://img.shields.io/github/stars/tt-a1i/archify?style=flat-square&amp;color=E5B650&amp;logo=github&amp;label=Stars" alt="GitHub stars" /></a>
-  <a href="https://skills.sh/tt-a1i/archify/archify"><img src="https://img.shields.io/badge/installs-130K%2B-0EA5E9?style=flat-square" alt="130K+ installs on skills.sh" /></a>
+  <a href="https://skills.sh/tt-a1i/archify/archify"><img src="https://img.shields.io/badge/installs-200K%2B-0EA5E9?style=flat-square" alt="200K+ installs on skills.sh" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-22c55e?style=flat-square" alt="Apache License 2.0" /></a>
   <a href="#インストール方法"><img src="https://img.shields.io/badge/works_with-Claude_Code_%7C_Codex_%7C_Cursor_%7C_OpenCode_%7C_Copilot-7C3AED?style=flat-square" alt="Works with Claude Code, Codex, Cursor, OpenCode, and GitHub Copilot" /></a>
-  <a href="CHANGELOG.md#332--2026-11-25"><img src="https://img.shields.io/badge/version-3.3.2-0891b2?style=flat-square" alt="Stable version 3.3.2" /></a>
+  <a href="CHANGELOG.md#335--2026-12-06"><img src="https://img.shields.io/badge/version-3.3.5-0891b2?style=flat-square" alt="Stable version 3.3.5" /></a>
 </p>
 
 <p align="center">
@@ -47,13 +47,15 @@
   <a href="#archify-を支援する"><img src="https://img.shields.io/badge/Support-E2500E?style=for-the-badge" alt="Support Archify" /></a>
 </p>
 
+<p align="center"><a href="#sponsors"><strong>❤️ パートナーとスポンサー：Devin · OpenLux</strong></a></p>
+
 ## 実際の Archify
 
 <!-- archify-launch-video -->
 
 https://github.com/user-attachments/assets/6a0d6637-e3af-43af-a733-4b4b53da0542
 
-**ひと言で、リポジトリを可視化。** 約60秒の英語ツアーで、リポジトリ全体の可視化、アーキテクチャ図上の診断結果、実際の PR の解説、動画書き出しをご覧ください。[インタラクティブな作例を試す ↗](https://archify.si/gallery.html)
+**ひと言で、リポジトリを可視化。** 約60秒の英語ツアーで、リポジトリ全体の可視化、アーキテクチャ図上の診断結果、実際の PR の解説、動画書き出しをご覧ください。[インタラクティブな作例を試す ↗](https://archify.si/gallery)
 
 <a id="start"></a>
 
@@ -78,7 +80,7 @@ the API checks Redis, and a cache miss queries PostgreSQL and fills the cache.
 
 **リポジトリは不要です:** 説明から始めることも、リポジトリを読ませてソースに基づくアーキテクチャ図を作らせることもできます。
 
-[エージェントを選ぶ](https://archify.si/start.html?agent=cursor&type=architecture) · [インストールの詳細と更新チェック](#クイックスタート)
+[エージェントを選ぶ](https://archify.si/start?agent=cursor&type=architecture) · [インストールの詳細と更新チェック](#クイックスタート)
 
 ## 質問すると、1 ページで答えが返る
 
@@ -96,20 +98,40 @@ Archify で 1 ページにまとめて答えて：API の P99 が 80 ms から 6
 平均はほとんど変わらない。考えられる原因と調べ方は？
 ```
 
-既定では、複雑な流れ、トラブルシューティングの結果、選択肢の比較、テストレポートのような回答では、頼まなくてもエージェントがページを作ります。返信にはチャットでそのまま読める短い結論が残り、最後の行が「テストレポートを開く」のようなページへのリンクになります。短い答え、テキストだけの依頼、生成に失敗したページでは、ページもリンクも出しません。頼んだときだけページを作らせたい場合は、エージェントにそう伝えるか、グローバルルールファイル（`~/.codex/AGENTS.md` や `~/.claude/CLAUDE.md` など）に `[archify explainer: on-demand]` を追加します。`[archify explainer: always-on]` は結論のあるすべての回答にコンパクトなページを付けます。この行を消すと既定に戻ります。
+既定の `offer` モードでは、まずチャットで回答します。複雑な手順、トラブルの診断結果、選択肢の比較、テストレポートなどでは、会話につき一度だけ解説ページの作成を提案することがあります。「1ページにまとめて」と頼めば、すぐに作成します。
+
+モードを変えるには、エージェントに伝えるか、グローバルルールファイル（`~/.codex/AGENTS.md` や `~/.claude/CLAUDE.md` など）に設定を1行追加します。`[archify explainer: on-demand]` では提案を表示せず、頼んだときだけ作成します。`[archify explainer: proactive]` では対象となる複雑な回答を自動でページ化し、`[archify explainer: always-on]` では対象となる回答が結論に達するたびに、簡潔なページを添えます。設定行を削除すると `offer` に戻ります。
 
 ライブ例：[初めての HTTPS 接続（英語）](https://archify.si/cases/explainer/tls-first-visit.html) · [P99 レイテンシ（中国語）](https://archify.si/cases/explainer/p99-tail-latency.html) · [Archify の finalize をリポジトリから読む（中国語）](https://archify.si/cases/explainer/finalize-delivery.html) · [初めての賃貸チェックリスト（中国語）](https://archify.si/cases/explainer/first-rental.html)
+
+<a id="sponsors"></a>
 
 ## ❤️ スポンサー
 
 <table>
 <tr>
-  <td align="center" width="240"><a href="https://supercode.sh/?utm_source=archify"><img src="https://cdn.supercode.sh/sponsors/supercode-logo.png" alt="Supercode" width="200"/></a><br/><strong><a href="https://supercode.sh/?utm_source=archify">supercode.sh</a></strong></td>
-<td><a href="https://supercode.sh/?utm_source=archify">Supercode</a> は Archify をスポンサーし、トークン最適化・厳選された Skills・仕様駆動開発によって Codex と Cursor を強化しています。Archify は <a href="https://supercode.sh/en/skills/tt-a1i/archify/archify">Supercode Editor’s Choice</a> スキルに選出されています。<br/><br/><a href="https://supercode.sh/en/skills/tt-a1i/archify/archify"><img src="https://supercode.sh/badges/editors-choice.svg" alt="Supercode Editor’s Choice — Archify" width="240" height="55"/></a></td>
+<td align="center" valign="top">
+  <a href="https://devin.ai"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/sponsors/Devin_Primary_Logo_Light.svg" />
+    <img src="docs/assets/sponsors/Devin_Primary_Logo.svg" alt="Devin" width="320" />
+  </picture></a><br/>
+  Archify の開発や自動 PR レビューの多くは Devin で行われているため、より多くの開発者に Devin を知ってもらうべく、自発的にここに掲載しています。<br/><br/>
+  <strong><a href="https://devin.ai">Devin を見る →</a></strong>
+</td>
 </tr>
+</table>
+
+<table>
 <tr>
 <td align="center" width="240"><a href="https://www.openlux.ai/register?channel=c_qdvanbpc"><img src="docs/assets/sponsors/openlux-logo.png" alt="OpenLux" width="200" /></a><br/><strong><a href="https://www.openlux.ai/register?channel=c_qdvanbpc">OpenLux</a></strong></td>
 <td>OpenLux による本プロジェクトへのスポンサー支援に感謝します！OpenLux は、世界の主要プロバイダーの AI モデルを集約した企業向けのオールインワン AI プラットフォームです。高速で安定したサービスと迅速な技術サポートを提供し、Claude、OpenAI、Gemini シリーズの基本料金は、それぞれ公式料金の 8.82%、4%、8% から利用できます。<br/><br/>Archify ユーザー限定特典：専用リンクから登録すると、クレジットのチャージが最大 7.5% 割引になります！<br/><br/><a href="https://www.openlux.ai/register?channel=c_qdvanbpc">OpenLux を試す →</a></td>
+</tr>
+<tr>
+<td align="center" width="240"><a href="https://yuzuapi.com/auth.html?ref=TB69UI5JJ0CF"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/sponsors/yuzuapi-logo-dark.svg" />
+  <img src="docs/assets/sponsors/yuzuapi-logo-light.svg" alt="Yuzuapi 柚子API" width="200" />
+</picture></a><br/><strong><a href="https://yuzuapi.com/auth.html?ref=TB69UI5JJ0CF">Yuzuapi</a></strong></td>
+<td>Yuzu API: an API relay built for developers, with enterprise-grade reliability and support you can trace back to every request. Claude models start at 0.2x the official price, and Codex models at 0.1x. We show 24-hour connectivity for every model, and our troubleshooting guide helps you get set up smoothly. Pay-as-you-go billing with dependable after-sales support. Sign up through Archify to get an exclusive $0.5 trial credit.<br/><br/><a href="https://yuzuapi.com/auth.html?ref=TB69UI5JJ0CF">Get started with Yuzuapi →</a></td>
 </tr>
 </table>
 
@@ -122,7 +144,7 @@ Archify で 1 ページにまとめて答えて：API の P99 が 80 ms から 6
 | [![プランナーから下流をすべてたどるエージェントワークフロー](docs/assets/archify-demo-reach.png)](https://archify.si/gallery/artifacts/agent-tool-call.workflow.html?theme=dark&present=1#focus=planner&reach=downstream) | [![Web アプリから Postgres への経路を示すキャッシュミスのシーケンス](docs/assets/archify-demo-route.png)](https://archify.si/gallery/artifacts/cache-miss.sequence.html?theme=dark&present=1#route=web~db) | [![バックエンドとデータベースのロールを比較する本番アーキテクチャ](docs/assets/archify-demo-lens.png)](https://archify.si/gallery/artifacts/production-deployment.architecture.html?theme=dark&present=1#lens=backend~database) |
 | 1 つのステップから下流をすべてたどります。 | Web アプリからデータベースまでの経路を強調します。 | 記述されたバックエンドとデータベースの接続に絞って見ます。 |
 
-[Proof Lab](https://archify.si/gallery.html) には、チェックイン済みの 11 シナリオすべてと、その JSON ソース、検証レシートが含まれています。
+[Proof Lab](https://archify.si/gallery) には、チェックイン済みの 11 シナリオすべてと、その JSON ソース、検証レシートが含まれています。
 
 ### 実際のリポジトリを理解する
 
@@ -222,7 +244,7 @@ Export メニューから PNG をクリップボードにコピーしたり、�
 
 ## クイックスタート
 
-**現在の安定版:** `v3.3.2`。[変更履歴](CHANGELOG.md#332--2026-11-25)を参照してください。
+**現在の安定版:** `v3.3.5`。[変更履歴](CHANGELOG.md#335--2026-12-06)を参照してください。
 
 ### 1. インストール
 
@@ -234,7 +256,7 @@ Export メニューから PNG をクリップボードにコピーしたり、�
 Install Archify for me by reading https://raw.githubusercontent.com/tt-a1i/archify/main/llms.txt
 ```
 
-確認なしでインストールすることもできます。`--agent` は 1 つ、または切り替え対象ごとに繰り返します（`cursor`、`codex`、`claude-code`、`opencode`、`github-copilot`）。`--copy` はシンボリックリンクではなくファイルをコピーします:
+確認なしでインストールすることもできます。`--agent` は 1 つ、または切り替え対象ごとに繰り返します（`cursor`、`codex`、`claude-code`、`opencode`、`github-copilot`、`devin`）。`--copy` はシンボリックリンクではなくファイルをコピーします:
 
 Cursor のみにインストールする場合:
 
@@ -242,10 +264,10 @@ Cursor のみにインストールする場合:
 npx -y skills@latest add https://archify.si --skill archify --skill archify-pr --agent cursor --global --copy --yes
 ```
 
-または、5 つすべてのエージェントが必要な場合のみ:
+または、一覧のすべてのエージェントが必要な場合のみ（ネイティブ Windows では Devin は `--global` なしで別途インストールしてください）:
 
 ```bash
-npx -y skills@latest add https://archify.si --skill archify --skill archify-pr --agent cursor --agent codex --agent claude-code --agent opencode --agent github-copilot --global --copy --yes
+npx -y skills@latest add https://archify.si --skill archify --skill archify-pr --agent cursor --agent codex --agent claude-code --agent opencode --agent github-copilot --agent devin --global --copy --yes
 ```
 
 既定のインストールには `archify-pr` コンパニオンが含まれます。ドキュメント、ロックファイル、整形などの小さな変更では静かに待機し、PR の準備中で実質的な diff があるときだけ図を提案します。エージェントのグローバルルールファイルに `[archify pr: on-demand]` を書くと提案を止められます。`/archify` だけを残す場合は `npx -y skills@latest remove archify-pr --agent cursor --global --yes` でコンパニオンを削除できます（プロジェクトのみのインストールでは `--global` を省きます）。すでに `/archify` だけを入れている場合は、`npx -y skills@latest add https://archify.si --skill archify-pr --agent cursor --global --copy --yes` でコンパニオンを追加できます。
@@ -261,7 +283,7 @@ npx skills use tt-a1i/archify@archify --agent codex
 
 [DSH コミュニティ版（任意）](integrations/deepseek-harness/README.md): `dsh plugin --profile web add @tt-a1i/archify-dsh@1.2.0`
 
-[エージェント切り替え](https://archify.si/start.html?agent=cursor&type=architecture)は `cursor`、`codex`、`claude-code`、`opencode`、`github-copilot` に対応しています。
+[エージェント切り替え](https://archify.si/start?agent=cursor&type=architecture)は `cursor`、`codex`、`claude-code`、`opencode`、`github-copilot`、`devin` に対応しています。
 
 Archify は固定の安定版マニフェストを GET して任意の更新リマインダーを表示することがありますが、更新をダウンロードしたりインストールしたりすることはありません。チェックに成功すると次回まで約 24 時間（±20%）待機し、失敗した場合はアクティブに使用していれば 6 時間後、その後は 24 時間後に再試行します。サーバーが受け取るのは通常の HTTP メタデータ（IP と時刻）だけで、バージョン、Agent、プロジェクトデータ、プロンプト、アカウント／デバイス ID、ETag は送信されません。更新するかどうか、いつ更新するかは常にあなたが決めます。`ARCHIFY_UPDATE_CHECK_DISABLED=1` を設定すると、ネットワーク通信とリマインダー状態の書き込みを無効化できます。時間のかかる確認はバックグラウンドで完了し、次回の納品時に通知できます。更新がある場合、幅と空きに余裕のある図では上部バーに、その他のページではフッターに閉じられる通知が表示されます。通知はオフラインで動作し、通信は行いません。Agent 用の更新プロンプトをワンクリックでコピーでき、リリースノートへのリンクもあります。`--no-update-notice` を指定するか `ARCHIFY_UPDATE_NOTICE_DISABLED=1` を設定すると、ページは変更されません。
 
@@ -326,7 +348,7 @@ dsh plugin --profile web add @tt-a1i/archify-dsh@1.2.0
 | **Timeline** | いつ何が起きたか: インシデントレビュー、リリース履歴 | タイムゾーン付きのタイムスタンプ、イベント、ソースレーン、時刻が実測か説明用か |
 | **Waterfall** | 1 つのリクエストやエージェント実行の時間の内訳 | スパン、開始時刻と所要時間、ネスト、所要時間が実測か説明用か |
 
-Architecture の任意プロファイル `deployment-ownership` は、記述されたオーナー、リージョン配置、データベースのプライベートスコープ、名前付きの境界越えが欠けている場合は fail-closed で停止します。暗黙的に有効化されることはなく、ライブのインフラを検査することもありません。[検証済みのデプロイ実証](https://archify.si/gallery.html#proof-deployment-ownership)を参照してください。
+Architecture の任意プロファイル `deployment-ownership` は、記述されたオーナー、リージョン配置、データベースのプライベートスコープ、名前付きの境界越えが欠けている場合は fail-closed で停止します。暗黙的に有効化されることはなく、ライブのインフラを検査することもありません。[検証済みのデプロイ実証](https://archify.si/gallery#proof-deployment-ownership)を参照してください。
 
 設計や PR のレビューでは、Architecture Delta が検証済みの Before / Delta / After スナップショットを機械可読なレシート付きで比較します。記述された変更を選ぶか、有限でビューア専用の Review を 1 つ再生してください。影響度・リスク・マージ安全性を推測することはありません。
 
@@ -334,7 +356,7 @@ Architecture の任意プロファイル `deployment-ownership` は、記述さ�
 
 [![追加・削除・変更・移動された記述済みの事実を示す Architecture Delta](docs/assets/architecture-delta-proof.jpg)](examples/checkout-platform-delta.html)
 
-どれを選べばよいか分からない場合は、[インタラクティブなシナリオガイド](https://archify.si/guide.html)を使うか、依存関係ゼロの CLI に尋ねてください:
+どれを選べばよいか分からない場合は、[インタラクティブなシナリオガイド](https://archify.si/guide)を使うか、依存関係ゼロの CLI に尋ねてください:
 
 ```bash
 node archify/bin/archify.mjs guide "Show an API request with Redis cache miss"
@@ -493,7 +515,7 @@ node bin/archify.mjs deliver workflow examples/agent-tool-call.workflow.json /tm
 - [スキーマリファレンス](archify/schemas/README.md) · [Skill](archify/SKILL.md) · [サンプル](archify/examples/) · [エージェント向けクックブック](docs/authoring-cookbook.md)
 - [変更履歴](CHANGELOG.md)
 - [ロードマップ](ROADMAP.md)
-- [生成された Proof Lab](https://archify.si/gallery.html)
+- [生成された Proof Lab](https://archify.si/gallery)
 
 Mermaid の自動パース、ホスティング型の共有、WYSIWYG 編集は、現時点では意図的にスコープ外としています。アーキテクチャ図では `layout.mode: "auto"` で自動配置を有効にできます。他の図はそれぞれのレンダラーのレイアウト規則に従います。たとえばツリー図では、指定した親子関係からノードの位置を計算します。
 

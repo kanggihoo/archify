@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { stageCleanSkill } from '../scripts/stage-clean-skill.mjs';
+import { resolvePackageArchive } from '../scripts/package-archive.mjs';
 import { stageSkillDistribution } from '../website/scripts/stage-skill-distribution.mjs';
 
 const require = createRequire(import.meta.url);
@@ -33,7 +34,7 @@ function metadata(content) {
 
 function extractArchive(destination) {
   fs.mkdirSync(destination, { recursive: true });
-  const archive = path.join(repoRoot, 'archify.zip');
+  const archive = resolvePackageArchive(repoRoot);
   // Avoid loading the PowerShell 7 Archive module in Windows PowerShell 5.1
   // when the test process inherits PSModulePath from a pwsh parent.
   const result = process.platform === 'win32'
@@ -234,7 +235,11 @@ test('real Skills CLI keeps source and ZIP installs scoped to the requested Skil
     assert.equal(receipt.ok, false);
     assert.equal(receipt.command, 'archify-pr');
     assert.equal(receipt.diagnostics[0].code, 'archify-pr/core-skill-missing');
-    assert.match(receipt.diagnostics[0].supportedFixes.join('\n'), /npx -y skills add tt-a1i\/archify --skill archify/);
+    const fixes = receipt.diagnostics[0].supportedFixes.join('\n');
+    assert.match(fixes, /https:\/\/archify\.si\/start#install/);
+    assert.match(fixes, /npx -y skills@latest add https:\/\/archify\.si --skill archify --copy/);
+    assert.match(fixes, /npx -y skills@latest add https:\/\/archify\.si --skill archify --global --copy/);
+    assert.doesNotMatch(fixes, /<agent>/, 'suggested repair must not emit unescaped shell redirection placeholders');
     assert.deepEqual(installedNames(cwd), ['archify-pr']);
     const text = runWrapper(cwd, 'archify-pr', ['doctor']);
     assert.notEqual(text.status, 0);
