@@ -94,6 +94,23 @@ pwsh fork/link-install.ps1 uninstall
 - junction은 `rm -rf`로 지우지 않는다. 연결 대상 파일이 지워질 수 있다. `link-install.ps1 uninstall`을 쓴다.
 - 이 checkout의 경로를 옮기면 연결이 끊어진다.
 
+**방법 2의 mac 버전. symlink**
+
+`link-install.ps1`은 Windows 전용이다. mac에서는 symlink로 같은 연결을 만든다. 2026-11-18부터 mac에서 이 방식으로 쓰고 있다(checkout 경로 `~/Desktop/archify`).
+
+```
+ls -la ~/.agents/skills/archify                                    # status: 링크면 -> 대상이 보인다
+mv ~/.agents/skills/archify ~/.agents/archify-skill-backup-YYYYMMDD  # 실제 폴더가 있으면 먼저 skills 밖으로 옮긴다
+ln -s ~/Desktop/archify/archify ~/.agents/skills/archify            # install
+rm ~/.agents/skills/archify                                         # uninstall
+```
+
+- uninstall할 때 경로 끝에 `/`를 붙이거나 `rm -r`를 쓰지 않는다. 링크가 아니라 대상 폴더 안의 파일이 지워질 수 있다.
+- 백업은 `~/.agents/skills/` 밖에 둔다. 안에 두면 skill로 다시 인식될 수 있다.
+- 확인: `node ~/.claude/skills/archify/bin/archify.mjs --help`가 실행되고, `~/.claude/skills/archify/explainer/step-fields.mjs`가 보이면 fork가 연결된 것이다.
+- `archify-pr`도 같은 방식으로 연결한다: `ln -s ~/Desktop/archify/archify-pr ~/.agents/skills/archify-pr`, `ln -s ../../.agents/skills/archify-pr ~/.claude/skills/archify-pr`.
+- 나머지 주의(working tree 노출, `npx skills update` 금지, 경로를 옮기면 끊김)는 위 방법 2와 같다.
+
 두 방법 모두 적용한 뒤에는 새 세션에서 `page:` 링크가 `validate`를 통과하는지 확인한다.
 
 ## 되돌리기
@@ -103,9 +120,9 @@ pwsh fork/link-install.ps1 uninstall
 
 ## 환경 메모
 
-- 이 PC는 Git Bash를 쓴다. `git sparse-checkout`처럼 `/폴더/` 모양의 인자를 줄 때는 `MSYS_NO_PATHCONV=1`을 앞에 붙인다. 안 붙이면 `C:/Program Files/Git/폴더/`로 바뀐다.
+- Windows PC는 Git Bash를 쓴다. `git sparse-checkout`처럼 `/폴더/` 모양의 인자를 줄 때는 `MSYS_NO_PATHCONV=1`을 앞에 붙인다. 안 붙이면 `C:/Program Files/Git/폴더/`로 바뀐다.
 - upstream은 루트를 pnpm으로 관리한다(`packageManager: pnpm@12.21.0`). 루트는 `pnpm install --frozen-lockfile --ignore-scripts`, `archify/`는 `npm --prefix archify ci --ignore-scripts --no-audit --no-fund`로 설치한다. `archify/`의 `simple-icons`가 없으면 `test:generated`의 `check:brand-marks`가 실패한다.
 - `pnpm run test:full`은 오래 걸린다(3.2.0 기준 25분 넘게 끝나지 않았다). 평소에는 위 5번의 것만 돌린다.
 - `test/explainer-*.test.mjs` 중 symlink를 만드는 3개는 Windows에서 symlink 권한이 없으면 `EPERM`으로 실패한다.
 - `test/browser-gate.test.mjs`는 3.2.0 upstream 상태에서도 2개가 실패했다(baseline, 3.3.2에서는 다시 확인하지 않았다). 우리 변경이 원인이 아니다.
-- 설치된 skill(`~/.claude/skills/archify`)은 이 fork와 별개다. 이 fork의 CLI(`archify/bin/archify.mjs`)로 렌더해야 `page:` 링크와 `@steps` 라벨 행이 동작한다. 설치본을 바꾸는 것은 사용자가 명시적으로 요청할 때만 한다(루트 `AGENTS.md` 규칙).
+- 설치된 skill(`~/.claude/skills/archify`)이 위 연결 방법으로 이 fork를 가리키지 않으면 fork와 별개다. 그때는 이 fork의 CLI(`archify/bin/archify.mjs`)로 렌더해야 `page:` 링크와 `@steps` 라벨 행이 동작한다. mac은 symlink로 연결돼 있다. 설치본을 바꾸는 것은 사용자가 명시적으로 요청할 때만 한다(루트 `AGENTS.md` 규칙).
