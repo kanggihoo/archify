@@ -1,6 +1,6 @@
 # 변경 기록 (upstream과 달라진 점)
 
-기준 upstream: `tt-a1i/archify` `d6b0f71f`(2026-11-26, v3.3.2 이후). 새로 바꿀 때마다 아래에 항목을 추가한다. 병합 방법은 [FORK.md](FORK.md)에 있다.
+기준 upstream은 `tt-a1i/archify`의 `50e924bcf`(v3.4.0)이다. 새로 바꿀 때마다 아래에 항목을 추가한다. 병합 방법은 [FORK.md](FORK.md)에 있다.
 
 ## C1. explainer 페이지 링크 `page:` (2026-11-18)
 
@@ -76,14 +76,20 @@
 
 **확인하지 않은 것**: `test:full`, website 테스트, 라이트 테마, 좁은 화면, 링크 클릭 이동.
 
+## U2. upstream v3.4.0 병합 (2026-12-20)
+
+기존 v3.3.5 기반 `custom`에서 v3.4.0 태그까지 병합했다. C1과 C2는 자동 병합됐다. `journal/` 6건과 `integrations/` 3건의 수정·삭제 충돌은 기존 `prune.list`에 따라 정리했다. 이 정책에 따라 새 `integrations/github-action/`도 제외했다.
+
+`test:generated`와 `test:core` 19개, 설치·메타데이터 테스트 42개가 통과했다. Explainer 테스트는 381개 통과, 38개 건너뜀이다. 예제에서 `page:` 링크와 라벨 행 렌더링을 확인했다. Chrome에서 Explainer의 Workflow와 Sequence를 각각 열어 손그림 4종을 포함한 8개 프리셋 전환을 확인했다.
+
 ## AI가 이 변경을 알게 되는 경로
 
 AI는 설치된 archify skill의 문서를 읽고, 설치된 CLI로 렌더한다. 이 fork의 변경이 AI에게 닿으려면 아래 세 지점이 맞아야 한다.
 
 | 지점 | 무엇 | 지금 상태 |
 |---|---|---|
-| `archify/SKILL.md` | explainer 문법은 `references/explainer-authoring.md`를 읽으라고만 안내한다(24행). 문법 자체는 적혀 있지 않다 | 바꾸지 않았다. upstream이 자주 고치는 파일이라 conflict를 줄이려고 일부러 건드리지 않는다 |
+| `archify/SKILL.md` | explainer 문법은 `references/explainer-authoring.md`를 읽으라고만 안내한다. 문법 자체는 적혀 있지 않다 | 바꾸지 않았다. upstream이 자주 고치는 파일이라 conflict를 줄이려고 일부러 건드리지 않는다 |
 | `archify/references/explainer-authoring.md` | AI가 읽는 문법 문서 | fork에서 C1, C2를 반영했다 |
-| 어느 사본을 읽고 실행하나 | 설치본 `~/.agents/skills/archify`(`~/.claude/skills/archify`는 그 링크) 또는 이 fork | **설치본에는 변경이 없다.** 설치본 CLI는 `page:`를 거부한다. 렌더할 때 이 fork의 `archify/bin/archify.mjs`를 써야 한다 |
+| 어느 사본을 읽고 실행하나 | 설치본 `~/.agents/skills/archify`(`~/.claude/skills/archify`는 그 링크) 또는 이 fork | 이 Mac에서는 symlink로 `~/Desktop/archify/archify`를 직접 사용하므로 C1과 C2가 바로 적용된다 |
 
 설치본을 이 fork로 바꾸는 것은 루트 `AGENTS.md` 규칙상 사용자가 명시적으로 요청할 때만 한다. 설치하지 않고 쓰려면 AI에게 지시하는 문서(예: `skills-analize/EXPLAINER-PROMPT.md`의 5행 문서 경로와 230행 CLI 경로)가 이 fork의 경로를 가리키게 해야 한다.

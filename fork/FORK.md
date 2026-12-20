@@ -1,6 +1,6 @@
 # 이 fork의 운영 지침
 
-이 문서는 `tt-a1i/archify`를 fork해서 `custom` branch에서 고쳐 쓰는 방법을 적는다. 원본 레포의 문서가 아니고, 원본에 PR을 올리지 않는 것을 전제로 한다. 2026-11-18 작성, 2026-11-26 갱신. 기준 upstream commit `d6b0f71f`(v3.3.2 이후).
+이 문서는 `tt-a1i/archify`를 fork해서 `custom` branch에서 고쳐 쓰는 방법을 적는다. 원본 레포의 문서가 아니고, 원본에 PR을 올리지 않는 것을 전제로 한다. 2026-11-18 작성, 2026-12-20 갱신. 기준 upstream commit `50e924bcf`(v3.4.0).
 
 ## 구조
 
@@ -19,7 +19,7 @@
 | C2 | `@steps` detail의 `**라벨**` 행 렌더 | `archify/explainer/step-fields.mjs`(새 파일), `render.mjs`, `reader.css` |
 | P1 | 안 쓰는 폴더 삭제 | `fork/prune.list` |
 
-upstream이 C1, C2의 파일을 고치면 진짜 conflict가 난다. 이것은 스크립트로 풀 수 없고 사람이 읽고 합쳐야 한다(아래 3번). 새 변경을 하면 `CHANGES.md`에 항목을 추가한다.
+upstream이 C1, C2와 같은 부분을 고쳐 충돌하면 사람이 읽고 합쳐야 한다(아래 3번). 새 변경을 하면 `CHANGES.md`에 항목을 추가한다.
 
 ## 지운 것 (`fork/prune.list`)
 
@@ -32,7 +32,7 @@ upstream이 C1, C2의 파일을 고치면 진짜 conflict가 난다. 이것은 �
 ## upstream을 가져오는 방법
 
 1. 변경 사항을 먼저 `commit`한다. working tree가 더러우면 merge를 시작하지 않는다.
-2. 가져온다.
+2. 최신 main을 가져온다. 특정 릴리스에 맞출 때는 해당 태그만 가져와 병합한다. 예를 들어 v3.4.0은 `git fetch --no-tags upstream refs/tags/v3.4.0:refs/tags/v3.4.0` 후 `git merge v3.4.0`으로 반영한다.
    ```
    git fetch upstream
    git merge upstream/main
